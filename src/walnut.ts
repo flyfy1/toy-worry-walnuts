@@ -82,7 +82,8 @@ export function shell(x: number, y: number, z: number): number {
   qy += 0.18 * wy
   qz += 0.32 * wz
   // ridged: sharp crests where the noise crosses zero, broad deep pits between
-  const r1 = Math.max(0, 1 - Math.abs(noise(qx, qy, qz) * 2.1))
+  const n1 = noise(qx, qy, qz) * 2.1
+  const r1 = Math.max(0, 1 - Math.sqrt(n1 * n1 + 0.006))
   const r2 = Math.max(0, 1 - Math.abs(noise(qx * 2.2 + 5.1, qy * 2.2, qz * 2.2 + 2.7) * 2.0))
   const pit = sm(0.1, 0.45, noise(qx * 0.9 + 3.3, qy * 1.4, qz * 0.9 - 7.1))
   let w = (0.7 * r1 ** 2.2 + 0.3 * r2 ** 1.6) * (1 - 0.45 * pit)
@@ -129,7 +130,8 @@ float shell(vec3 p){
   vec3 q=vec3(p.x*4.2,p.y*1.596,p.z*4.2);
   vec3 wv=vec3(noise(q*.6+vec3(11.3,0.,0.)),noise(q*.6+vec3(0.,23.1,0.)),noise(q*.6+vec3(0.,0.,37.7)));
   q+=vec3(.32,.18,.32)*wv;
-  float r1=max(0.,1.-abs(noise(q)*2.1));
+  float n1=noise(q)*2.1;
+  float r1=max(0.,1.-sqrt(n1*n1+.006));
   float r2=max(0.,1.-abs(noise(q*2.2+vec3(5.1,0.,2.7))*2.));
   float pit=smoothstep(.1,.45,noise(vec3(q.x*.9+3.3,q.y*1.4,q.z*.9-7.1)));
   float w=(.7*pow(r1,2.2)+.3*pow(r2,1.6))*(1.-.45*pit);

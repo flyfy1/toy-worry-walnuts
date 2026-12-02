@@ -152,7 +152,8 @@ vec4 nut(vec2 P,mat3 m,vec3 k[5],vec2 other,out float zw){
   vec3 rawc=vec3(.84,.70,.48)*mix(1.,.72,chipDeep)*(.92+.08*sin(dot(w,vec3(90.,140.,60.))));
   base=mix(base,mix(rawc,base,u_kh),chip);
   // grooves are deep: darker, and less lit
-  float ao=mix(.48,1.,h);
+  // (eased as the patina rises, so the polished ridges end up darker than the paler, matt grooves)
+  float ao=mix(mix(.48,.86,smoothstep(.1,.8,u_p)),1.,h);
   // contact with the other walnut and with the dish floor
   float toOther=length(pw-vec3(other,0.));
   ao*=mix(.45,1.,smoothstep(.95,1.6,toOther));

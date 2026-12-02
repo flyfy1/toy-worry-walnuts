@@ -163,7 +163,8 @@ export function makeCpuNuts() {
       const raw = [0.84, 0.7, 0.48][i]
       base[i] += (raw + (base[i] - raw) * heal - base[i]) * chip
     }
-    let ao = 0.48 + 0.52 * h
+    const ag = 0.48 + 0.38 * sm(0.1, 0.8, p)
+    let ao = ag + (1 - ag) * h
     const toOther = Math.hypot(pwx - other[0], pwy - other[1], pwz)
     ao *= 0.45 + 0.55 * sm(0.95, 1.6, toOther)
     const dif = Math.max(0, Nx * L[0] + Ny * L[1] + Nz * L[2])
