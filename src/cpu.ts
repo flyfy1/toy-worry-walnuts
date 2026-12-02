@@ -21,9 +21,9 @@ const sm = (a: number, b: number, x: number) => {
 }
 const RAMP = [
   [0.788, 0.643, 0.42],
-  [0.71, 0.451, 0.184],
-  [0.557, 0.227, 0.118],
-  [0.369, 0.122, 0.071],
+  [0.69, 0.455, 0.23],
+  [0.478, 0.227, 0.133],
+  [0.353, 0.165, 0.102],
 ]
 function ramp(q: number, o: number[]) {
   const t1 = sm(0, 0.25, q)
@@ -155,16 +155,17 @@ export function makeCpuNuts() {
       const cz = chips[i * 3 + 2]
       if (cx * cx + cy * cy + cz * cz < 0.5) continue
       const ang = Math.acos(Math.max(-1, Math.min(1, wx * cx + wy * cy + wz * cz)))
-      chip = Math.max(chip, 1 - sm(0.08, 0.09, ang))
+      chip = Math.max(chip, 1 - sm(0.11, 0.12, ang))
     }
-    const q = p * (0.55 + 0.45 * h)
-    ramp(q, base)
+    const q = p * (0.25 + 0.75 * h)
+    ramp(p * (0.8 + 0.2 * h), base)
+    const dirt = p ** 1.6 * (1 - h) ** 1.3 * 0.85
     for (let i = 0; i < 3; i++) {
-      const raw = [0.84, 0.7, 0.48][i]
+      base[i] += ([0.13, 0.06, 0.035][i] - base[i]) * dirt
+      const raw = [0.93, 0.82, 0.62][i]
       base[i] += (raw + (base[i] - raw) * heal - base[i]) * chip
     }
-    const ag = 0.48 + 0.38 * sm(0.1, 0.8, p)
-    let ao = ag + (1 - ag) * h
+    let ao = 0.48 + 0.52 * h
     const toOther = Math.hypot(pwx - other[0], pwy - other[1], pwz)
     ao *= 0.45 + 0.55 * sm(0.95, 1.6, toOther)
     const dif = Math.max(0, Nx * L[0] + Ny * L[1] + Nz * L[2])

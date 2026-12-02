@@ -71,7 +71,7 @@ const acos1 = (x: number) => Math.acos(Math.max(-1, Math.min(1, x)))
 /** displacement (units of radius) at unit direction (x, y, z) */
 export function shell(x: number, y: number, z: number): number {
   // wrinkles: ridged noise at two scales, domain-warped, stretched 2:1 from tip to base
-  const F = 4.2
+  const F = 4.0
   let qx = x * F
   let qy = y * F * 0.38
   let qz = z * F
@@ -83,10 +83,10 @@ export function shell(x: number, y: number, z: number): number {
   qz += 0.32 * wz
   // ridged: sharp crests where the noise crosses zero, broad deep pits between
   const n1 = noise(qx, qy, qz) * 2.1
-  const r1 = Math.max(0, 1 - Math.sqrt(n1 * n1 + 0.006))
+  const r1 = Math.max(0, 1 - Math.sqrt(n1 * n1 + 0.009))
   const r2 = Math.max(0, 1 - Math.abs(noise(qx * 2.2 + 5.1, qy * 2.2, qz * 2.2 + 2.7) * 2.0))
   const pit = sm(0.1, 0.45, noise(qx * 0.9 + 3.3, qy * 1.4, qz * 0.9 - 7.1))
-  let w = (0.7 * r1 ** 2.2 + 0.3 * r2 ** 1.6) * (1 - 0.45 * pit)
+  let w = (0.76 * r1 ** 2.1 + 0.24 * r2 ** 1.6) * (1 - 0.45 * pit)
   // the seam: a raised crest round the great circle x = 0, with a fine groove down its middle
   const ax = Math.abs(x)
   const band = Math.exp(-((ax / 0.16) ** 2))
@@ -127,14 +127,14 @@ float noise(vec3 p){
     u.z);
 }
 float shell(vec3 p){
-  vec3 q=vec3(p.x*4.2,p.y*1.596,p.z*4.2);
+  vec3 q=vec3(p.x*4.,p.y*1.52,p.z*4.);
   vec3 wv=vec3(noise(q*.6+vec3(11.3,0.,0.)),noise(q*.6+vec3(0.,23.1,0.)),noise(q*.6+vec3(0.,0.,37.7)));
   q+=vec3(.32,.18,.32)*wv;
   float n1=noise(q)*2.1;
-  float r1=max(0.,1.-sqrt(n1*n1+.006));
+  float r1=max(0.,1.-sqrt(n1*n1+.009));
   float r2=max(0.,1.-abs(noise(q*2.2+vec3(5.1,0.,2.7))*2.));
   float pit=smoothstep(.1,.45,noise(vec3(q.x*.9+3.3,q.y*1.4,q.z*.9-7.1)));
-  float w=(.7*pow(r1,2.2)+.3*pow(r2,1.6))*(1.-.45*pit);
+  float w=(.76*pow(r1,2.1)+.24*pow(r2,1.6))*(1.-.45*pit);
   float ax=abs(p.x);
   float band=exp(-pow(ax/.16,2.)),crest=exp(-pow(ax/.06,2.)),groove=exp(-pow(ax/.016,2.));
   float thT=acos(clamp(p.y,-1.,1.));

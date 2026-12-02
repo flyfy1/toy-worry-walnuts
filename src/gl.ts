@@ -70,7 +70,7 @@ vec4 tex(vec3 w){
 vec3 dec(vec3 c){vec3 s=c*2.-1.;return sign(s)*s*s*u_g;}
 
 vec3 ramp(float q){
-  vec3 a=vec3(.788,.643,.420),b=vec3(.710,.451,.184),c=vec3(.557,.227,.118),d=vec3(.369,.122,.071);
+  vec3 a=vec3(.788,.643,.420),b=vec3(.690,.455,.230),c=vec3(.478,.227,.133),d=vec3(.353,.165,.102);
   vec3 col=mix(a,b,smoothstep(0.,.25,q));
   col=mix(col,c,smoothstep(.25,.6,q));
   return mix(col,d,smoothstep(.6,1.,q));
@@ -120,41 +120,42 @@ vec4 nut(vec2 P,mat3 m,vec3 k[5],vec2 other,out float zw){
   vec3 w=normalize(p);
   vec4 tx=tex(w);
   float D=u_d.x+u_d.y*tx.a;
-  vec3 n0=normalize(w-dec(tx.rgb)/(1.+D));
+  // relief: 0 in the deepest pits, 1 on the wrinkle crests (the seam and the tip sit above that)
+  float h=smoothstep(.1,.5,tx.a);
+  // years of hands round the ridge tops off: the slope there flattens with the patina
+  float wear=u_p*smoothstep(.35,.85,h);
+  vec3 n0=normalize(w-dec(tx.rgb)*(1.-.65*wear)/(1.+D));
   vec3 n=normalize(m*(n0/S));
   vec3 pw=m*(S*w*(1.+D));
   zw=pw.z;
-  // relief: 0 in the deepest pits, 1 on the wrinkle crests (the seam and the tip sit above that)
-  float h=smoothstep(.1,.5,tx.a);
-  // chips: a pale crater fixed in the walnut's own frame
-  // the edge is ragged (it broke off), the floor is pale fresh shell, darker toward its deepest point
+  // chips: a pale crater of fresh shell fixed in the walnut's own frame, with a ragged edge
   float chip=0.,chipRim=0.,chipDeep=0.;
   for(int i=0;i<5;i++){
     if(dot(k[i],k[i])<.5)continue;
     vec3 kk=normalize(k[i]);
     float ang=acos(clamp(dot(w,kk),-1.,1.));
-    if(ang>.16)continue;
+    if(ang>.2)continue;
     vec3 a1=normalize(cross(kk,abs(kk.y)<.9?vec3(0.,1.,0.):vec3(1.,0.,0.)));
     vec3 a2=cross(kk,a1);
     float ph=atan(dot(w,a2),dot(w,a1));
-    float rad=.09*(1.+.13*sin(ph*3.+1.3)+.08*sin(ph*7.+.4)+.05*sin(ph*13.));
+    float rad=.12*(1.+.13*sin(ph*3.+1.3)+.08*sin(ph*7.+.4)+.05*sin(ph*13.));
     float in_=1.-smoothstep(rad-.008,rad,ang);
     chip=max(chip,in_);
     chipDeep=max(chipDeep,in_*(1.-ang/rad));
     chipRim=max(chipRim,smoothstep(rad-.012,rad,ang)*(1.-smoothstep(rad,rad+.03,ang)));
     if(in_>0.){
       vec3 dn=w-kk*dot(w,kk);
-      n=normalize(mix(n,normalize(m*(w-dn*5.)),in_));
+      n=normalize(mix(n,normalize(m*(w-dn*3.)),in_));
     }
   }
-  float q=u_p*(.55+.45*h);
-  vec3 base=ramp(q);
-  vec3 rawc=vec3(.84,.70,.48)*mix(1.,.72,chipDeep)*(.92+.08*sin(dot(w,vec3(90.,140.,60.))));
+  // colour: the body follows the patina (pale, then amber, then dark chestnut); the grooves gather
+  // dirt and oil and go toward near-black brown with age, so the contrast grows with the years
+  vec3 base=ramp(u_p*(.8+.2*h));
+  base=mix(base,vec3(.13,.06,.035),pow(u_p,1.6)*pow(1.-h,1.3)*.85);
+  vec3 rawc=vec3(.93,.82,.62)*mix(1.,.8,chipDeep)*(.94+.06*sin(dot(w,vec3(90.,140.,60.))));
   base=mix(base,mix(rawc,base,u_kh),chip);
-  // grooves are deep: darker, and less lit
-  // (eased as the patina rises, so the polished ridges end up darker than the paler, matt grooves)
-  float ao=mix(mix(.48,.86,smoothstep(.1,.8,u_p)),1.,h);
-  // contact with the other walnut and with the dish floor
+  float ao=mix(.48,1.,h);
+  // contact with the other walnut
   float toOther=length(pw-vec3(other,0.));
   ao*=mix(.45,1.,smoothstep(.95,1.6,toOther));
   ao*=1.-.6*chipRim;
@@ -169,25 +170,24 @@ vec4 nut(vec2 P,mat3 m,vec3 k[5],vec2 other,out float zw){
     leaf=.85+.55*texture2D(u_leaf,lu).a;
   }
   // ambient: warm bounce from the rosewood dish below, cool sky above
-  vec3 amb=mix(vec3(.40,.27,.19),mix(vec3(.44,.46,.52),vec3(.5,.36,.3),q),.5+.5*n.y)*.62;
+  vec3 amb=mix(vec3(.40,.27,.19),mix(vec3(.44,.46,.52),vec3(.42,.34,.30),u_p),.5+.5*n.y)*.62;
   vec3 col=base*(key*dif*leaf*1.08+amb+vec3(.05)*wrap)*ao;
-  // shine: a glossy surface has less diffuse; a sharp lobe for the glints on every crest, a broad
-  // sheen, and a faint reflection of the canopy overhead, all growing with the patina
+  // shine lives on the polished ridge tops: sharp glints and a broad sheen, plus a faint canopy
+  // reflection; the grooves stay matt
   vec3 Hh=normalize(Ln+vec3(0.,0.,1.));
-  float qs=q*(1.-chip);
-  col*=mix(1.,.78,qs);
+  float qs=u_p*mix(.25,1.,h)*(1.-chip);
   float nh=max(dot(n,Hh),0.);
-  float sp=pow(nh,mix(8.,120.,qs))*mix(.05,.6,qs)+pow(nh,mix(4.,22.,qs))*mix(0.,.14,qs);
+  float sp=pow(nh,mix(8.,120.,qs))*mix(.05,.75,qs)+pow(nh,mix(4.,26.,qs))*mix(0.,.22,qs);
   col+=key*sp*ao*leaf;
   float fr=pow(1.-max(n.z,0.),4.);
-  col+=mix(sky,vec3(1.,.75,.6),qs)*fr*mix(.04,.16,qs)*ao;
+  col+=mix(sky,vec3(1.,.8,.65),u_p)*fr*mix(.04,.14,qs)*ao;
   vec3 rf=reflect(vec3(0.,0.,-1.),n);
-  vec3 env=mix(vec3(.16,.13,.10),vec3(1.,.93,.82),smoothstep(.2,.95,dot(rf,Ln)));
-  col+=env*mix(0.,.16,smoothstep(.2,1.,qs))*mix(.3,1.,fr)*ao;
-  // jade: a warm glow on the edge away from the light
-  float jade=smoothstep(.6,1.,u_p)*.25;
+  vec3 env=mix(vec3(.10,.08,.06),vec3(1.,.93,.82),smoothstep(.2,.95,dot(rf,Ln)));
+  col+=env*mix(0.,.2,smoothstep(.2,1.,qs))*mix(.3,1.,fr)*ao;
+  // jade: a translucent warm glow on the rim away from the light
+  float jade=smoothstep(.6,1.,u_p)*.3;
   float away=max(0.,-dot(normalize(n.xy+1e-4),normalize(Ln.xy)));
-  col+=vec3(.95,.30,.10)*jade*pow(1.-max(n.z,0.),1.2)*away*(1.-chip);
+  col+=vec3(.85,.32,.12)*jade*pow(1.-max(n.z,0.),1.5)*(.35+.65*away)*(1.-chip);
   return vec4(col*cov,cov);
 }
 
