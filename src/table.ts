@@ -1,4 +1,4 @@
-// The park (spec section 4): a granite chess table seen from straight above, a turned rosewood dish,
+// The park (spec section 4): a granite chess table seen from straight above, a celadon porcelain dish,
 // a steel thermos of goji tea with its lid, the corner of a newspaper, and the shadow of a bird cage.
 // Sun through leaves: soft bright patches that drift a few px. Canvas 2D; the static parts are baked
 // once per size, the light and the cage shadow move.
@@ -191,110 +191,94 @@ function board(x: CanvasRenderingContext2D, sc: Scene) {
   carve('漢 界', Math.min(sc.w + fs * 0.9, ox + 7.65 * g), 'right')
 }
 
-/** the turned rosewood dish, its shadow and its polished track */
+/** the dish: pale celadon porcelain (a dark dish would swallow dark walnuts), crackled glaze, its shadow */
 function dish(x: CanvasRenderingContext2D, sc: Scene) {
   const s = sc.s
   const { cx, cy } = sc
   const ri = 156 * s
   const ro = 170 * s
+  const r = rng(77)
   // shadow on the stone, down and right
   x.save()
-  x.fillStyle = 'rgba(20,22,26,0.32)'
+  x.fillStyle = 'rgba(20,24,28,0.34)'
   x.filter = `blur(${10 * s}px)`
   x.beginPath()
   x.arc(cx + 9 * s, cy + 12 * s, ro, 0, TAU)
   x.fill()
   x.restore()
-  // the rim
+  // the rim: a rounded lip of glaze, lit from the top left
   let g = x.createLinearGradient(cx - ro, cy - ro, cx + ro, cy + ro)
-  g.addColorStop(0, '#8A4A30')
-  g.addColorStop(0.45, '#5E2C1B')
-  g.addColorStop(1, '#2E130B')
+  g.addColorStop(0, '#EEF4EA')
+  g.addColorStop(0.5, '#C9DACB')
+  g.addColorStop(1, '#93AC9B')
   x.fillStyle = g
   x.beginPath()
   x.arc(cx, cy, ro, 0, TAU)
   x.fill()
-  // turning rings on the rim
-  const r = rng(77)
-  x.save()
+  x.lineWidth = 2.2 * s
+  x.strokeStyle = 'rgba(255,255,255,0.75)'
   x.beginPath()
-  x.arc(cx, cy, ro, 0, TAU)
-  x.arc(cx, cy, ri, 0, TAU, true)
-  x.clip()
-  for (let k = 0; k < 14; k++) {
-    x.strokeStyle = r() < 0.5 ? `rgba(255,210,170,${0.04 + r() * 0.06})` : `rgba(20,6,2,${0.08 + r() * 0.1})`
-    x.lineWidth = (0.6 + r()) * s
-    x.beginPath()
-    x.arc(cx, cy, ri + (ro - ri) * r(), 0, TAU)
-    x.stroke()
-  }
-  // the rim's rounded top: light on the upper left edge, dark on the lower right
-  g = x.createRadialGradient(cx - 0.3 * ro, cy - 0.3 * ro, ri * 0.9, cx, cy, ro)
-  g.addColorStop(0, 'rgba(255,220,190,0)')
-  g.addColorStop(1, 'rgba(0,0,0,0)')
-  x.restore()
-  x.lineWidth = 2 * s
-  x.strokeStyle = 'rgba(255,214,180,0.35)'
-  x.beginPath()
-  x.arc(cx, cy, ro - 1.2 * s, Math.PI * 0.85, Math.PI * 1.65)
+  x.arc(cx, cy, ro - 4 * s, Math.PI * 0.9, Math.PI * 1.6)
   x.stroke()
-  x.strokeStyle = 'rgba(255,214,180,0.18)'
+  x.strokeStyle = 'rgba(60,90,72,0.35)'
+  x.lineWidth = 1.2 * s
   x.beginPath()
-  x.arc(cx, cy, ri + 1 * s, -Math.PI * 0.2, Math.PI * 0.6)
+  x.arc(cx, cy, ro - 0.6 * s, 0, TAU)
   x.stroke()
-  // the floor: dished, darker toward the wall
+  // the floor: dished, the glaze pooling darker and greener toward the wall
   x.save()
   x.beginPath()
   x.arc(cx, cy, ri, 0, TAU)
   x.clip()
-  g = x.createRadialGradient(cx - 20 * s, cy - 24 * s, 0, cx, cy, ri)
-  g.addColorStop(0, '#6A3321')
-  g.addColorStop(0.7, '#55271A')
-  g.addColorStop(1, '#2C1009')
+  g = x.createRadialGradient(cx - 18 * s, cy - 22 * s, 0, cx, cy, ri)
+  g.addColorStop(0, '#EDF2E8')
+  g.addColorStop(0.65, '#DCE7D9')
+  g.addColorStop(1, '#AFC6B4')
   x.fillStyle = g
   x.fillRect(cx - ri, cy - ri, ri * 2, ri * 2)
-  // grain: long streaks across the dish, wavy, some dark, some pale
-  for (let k = 0; k < 90; k++) {
-    const y0 = cy - ri + r() * ri * 2
-    const dark = r() < 0.7
-    x.strokeStyle = dark ? `rgba(25,8,3,${0.05 + r() * 0.12})` : `rgba(200,120,80,${0.03 + r() * 0.05})`
-    x.lineWidth = (0.5 + r() * 1.8) * s
+  // the inner wall's shade on the upper left of the floor
+  g = x.createRadialGradient(cx + 10 * s, cy + 12 * s, ri * 0.8, cx + 10 * s, cy + 12 * s, ri * 1.08)
+  g.addColorStop(0, 'rgba(50,80,64,0)')
+  g.addColorStop(1, 'rgba(50,80,64,0.35)')
+  x.fillStyle = g
+  x.fillRect(cx - ri, cy - ri, ri * 2, ri * 2)
+  // crackle in the glaze (开片): short wandering hairlines, some stained tea-brown
+  for (let k = 0; k < 70; k++) {
+    let px = cx + (r() - 0.5) * ri * 2
+    let py = cy + (r() - 0.5) * ri * 2
+    let a = r() * TAU
+    x.strokeStyle = r() < 0.35 ? `rgba(120,86,50,${0.07 + r() * 0.07})` : `rgba(60,90,72,${0.04 + r() * 0.05})`
+    x.lineWidth = (0.5 + r() * 0.5) * s
     x.beginPath()
-    const amp = (2 + r() * 5) * s
-    const ph = r() * TAU
-    for (let X = cx - ri; X <= cx + ri; X += 6 * s) {
-      const Y = y0 + Math.sin((X / s) * 0.018 + ph) * amp + Math.sin((X / s) * 0.05 + ph * 2) * amp * 0.3
-      if (X === cx - ri) x.moveTo(X, Y)
-      else x.lineTo(X, Y)
+    x.moveTo(px, py)
+    const n = 3 + Math.floor(r() * 5)
+    for (let i = 0; i < n; i++) {
+      a += (r() - 0.5) * 1.4
+      const l = (6 + r() * 16) * s
+      px += Math.cos(a) * l
+      py += Math.sin(a) * l
+      x.lineTo(px, py)
     }
     x.stroke()
   }
-  // the inner wall's shadow (light from the top left: the wall's shade falls on the upper left floor)
-  g = x.createRadialGradient(cx + 10 * s, cy + 12 * s, ri * 0.82, cx + 10 * s, cy + 12 * s, ri * 1.08)
-  g.addColorStop(0, 'rgba(10,3,1,0)')
-  g.addColorStop(1, 'rgba(10,3,1,0.55)')
+  x.restore()
+  // the glaze's gloss: a soft window highlight on the floor, top left
+  g = x.createRadialGradient(cx - 70 * s, cy - 80 * s, 0, cx - 70 * s, cy - 80 * s, 50 * s)
+  g.addColorStop(0, 'rgba(255,255,255,0.35)')
+  g.addColorStop(1, 'rgba(255,255,255,0)')
   x.fillStyle = g
   x.fillRect(cx - ri, cy - ri, ri * 2, ri * 2)
-  // faint turning rings on the floor
-  for (let k = 0; k < 6; k++) {
-    x.strokeStyle = `rgba(255,200,160,${0.02 + r() * 0.03})`
-    x.lineWidth = 0.8 * s
-    x.beginPath()
-    x.arc(cx, cy, ri * (0.25 + r() * 0.7), 0, TAU)
-    x.stroke()
-  }
-  x.restore()
 }
 
-/** the polished ring where the walnuts ride (after 100 days) */
+/** the faint ring of walnut oil where the walnuts ride (after 100 days) */
 function track(x: CanvasRenderingContext2D, sc: Scene) {
   const a = Math.min(1, Math.max(0, (sc.days - 100) / 600))
   if (a <= 0) return
   const s = sc.s
   const g = x.createRadialGradient(sc.cx, sc.cy, sc.R - 26 * s, sc.cx, sc.cy, sc.R + 26 * s)
-  g.addColorStop(0, 'rgba(255,190,150,0)')
-  g.addColorStop(0.5, `rgba(255,190,150,${0.11 * a})`)
-  g.addColorStop(1, 'rgba(255,190,150,0)')
+  g.addColorStop(0, 'rgba(150,104,56,0)')
+  g.addColorStop(0.5, `rgba(150,104,56,${0.13 * a})`)
+  g.addColorStop(1, 'rgba(150,104,56,0)')
   x.fillStyle = g
   x.beginPath()
   x.arc(sc.cx, sc.cy, sc.R + 26 * s, 0, TAU)

@@ -1,0 +1,73 @@
+# Worry Walnuts
+
+> A pair of collector's walnuts (文玩核桃) in a celadon dish on a stone chess table in the park. Circle your finger and they chase each other round, clicking; let go and they coast. Every lap counts as a day, the count is kept on your device, and over minutes and visits the walnuts turn from pale to dark red and glaze over. Reverse hard and they knock the rim and can chip. A tiny calming toy, no sign-up.
+
+Worry Walnuts (盘它 (zh-CN), Nueces Antiestrés (es), Noix Antistress (fr), くるみ回し (ja)) is a free browser toy at https://pan.integ.life/ by Integ Life. It opens straight into play: no sign-up, no download, no ads, no tutorial. It works with a mouse or a touchscreen on phones, tablets and computers.
+
+## How to play
+
+1. Circle your finger in the dish, or anywhere on the screen, and the two walnuts roll round each other, clicking. Either direction works. Let go and they coast to a stop.
+2. Every full lap counts as one day. The count is kept on your device, and the walnuts slowly darken and shine: Coloured at 30 days, Glazed at a year, Jade at three years.
+3. Reverse sharply and they knock against the rim; a knock can chip a walnut, and a chip never fully goes away.
+
+## Facts
+
+- URL: https://pan.integ.life/
+- Price: free
+- Platforms: any modern web browser (desktop and mobile)
+- Languages: English, 简体中文 (Simplified Chinese), Español, Français and 日本語 (Japanese), picked from the browser language (default English)
+- Sound: synthesised live with the Web Audio API; vibration on Android
+- Made by: Integ Life (https://integ.life/), first published 2026-12-02
+
+## FAQ
+
+**Why walnuts?**
+Rolling a pair of walnuts in one hand is the original Chinese stress toy. Old men in the park do it for years until the nuts turn dark red and shine.
+
+**Do the walnuts stay dark if I come back?**
+Yes. The day count is saved on your device, and the walnuts look as polished as you left them.
+
+**What are they worth?**
+Nothing. The certificate says so.
+
+**Can I crack them?**
+Press one and hold. It creaks, and it does not crack: this pair is not for eating.
+
+**Is Worry Walnuts free?**
+Yes. It is free, with no sign-up, no download and no ads. It runs in any modern browser on phones, tablets and computers.
+
+**Does it have sound and vibration?**
+Yes. The clicking of the ridges, the rub of the walnuts, the knocks on the rim and the birds in the park are synthesised live with the Web Audio API; there are no audio files. The clicks get higher and cleaner as the walnuts glaze over. On Android phones the clicks are also felt as light ticks; iPhone browsers do not support web vibration.
+
+**Which languages does it support?**
+English, 简体中文 (Simplified Chinese), Español, Français and 日本語 (Japanese). The language is picked automatically from your browser settings; any other language falls back to English.
+
+**Who made it?**
+Integ Life (integ.life). Worry Walnuts is one of 21 small stress-relief toys, together with Charge Burst, Void Harvest, Glass Smash, Chain Pop, Knock on Wood, Lap Cat, Squishy Bun, Scratch That, Peel Off, Give It a Twirl, Tablecloth Trick, Smooth as Silk, Crispy Squish, Rubber Stamp, Perfect Pour, Light the Fuse, Zip It, Knife Skills, The Middle Scoop, Skipping Stones. More games are at games.integ.life.
+
+**Is any personal data collected?**
+No account and no personal data. At most, anonymous usage statistics (page views and play counts) are collected.
+
+## Related
+
+- [Charge Burst](https://charge.integ.life/): Hold to annoy a pufferfish until it puffs up and blows its spines off.
+- [Void Harvest](https://void.integ.life/): Your cursor is a black hole: swallow the socks, receipts, client emails and Monday. Sometimes it gives one sock back.
+- [Glass Smash](https://smash.integ.life/): Smash a pane of glass with the word you hate written on it.
+- [Chain Pop](https://pop.integ.life/): A sheet of parcel bubble wrap that never runs out. One bubble refuses to pop.
+- [Knock on Wood](https://knock.integ.life/): Tap a wooden fish. Merit +1.
+- [Lap Cat](https://purr.integ.life/): Pet a soft, purring cat on your screen. Mind the belly.
+- [Squishy Bun](https://squish.integ.life/): Squeeze a soft mochi bun. It slowly forgives you.
+- [Scratch That](https://scratch.integ.life/): Scratch the silver off a card. Win a nap.
+- [Peel Off](https://peel.integ.life/): Peel the film off a brand-new phone. Then try to put the film down.
+- [Give It a Twirl](https://twirl.integ.life/): A new skirt on a dress form. Swipe to spin it and watch the hem fly out flat.
+- [Tablecloth Trick](https://yoink.integ.life/): Whip a silk tablecloth out from under Mum's bowls. Fast, or everything goes with it.
+- [Smooth as Silk](https://silk.integ.life/): A silk curtain at an open window. Drag it, let go, watch it fall back.
+- [Crispy Squish](https://crunch.integ.life/): Crack the fried crust off a squishy. Three minutes in the fryer, three seconds in your hand.
+- [Rubber Stamp](https://stamp.integ.life/): Swipe a memo away. The stamp does the rest.
+- [Perfect Pour](https://pour.integ.life/): Pour a beer at a night-market table. Hold to pour, tilt the glass, aim for seven parts beer to three parts foam.
+- [Light the Fuse](https://boom.integ.life/): Strike a match, carry the flame, light a string of firecrackers where they are banned.
+- [Zip It](https://zip.integ.life/): Pull a zip. Hear every tooth.
+- [Knife Skills](https://chop.integ.life/): A cleaver, a cucumber and a chef who grades how thin and even your slices are.
+- [The Middle Scoop](https://scoop.integ.life/): Half a watermelon and a spoon. Eat the middle scoop, or leave it for someone.
+- [Skipping Stones](https://skip.integ.life/): Skip stones across a lake at dusk. Each one is something you paid for and never used.
+- [Integ Games](https://games.integ.life/): more browser games

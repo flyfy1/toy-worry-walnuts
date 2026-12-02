@@ -169,8 +169,8 @@ vec4 nut(vec2 P,mat3 m,vec3 k[5],vec2 other,out float zw){
     vec2 lu=gl_FragCoord.xy*u_leafT.xy+u_leafT.zw;
     leaf=.85+.55*texture2D(u_leaf,lu).a;
   }
-  // ambient: warm bounce from the rosewood dish below, cool sky above
-  vec3 amb=mix(vec3(.40,.27,.19),mix(vec3(.44,.46,.52),vec3(.42,.34,.30),u_p),.5+.5*n.y)*.62;
+  // ambient: bounce from the pale celadon dish below, cool sky above
+  vec3 amb=mix(vec3(.36,.34,.28),mix(vec3(.44,.46,.52),vec3(.42,.34,.30),u_p),.5+.5*n.y)*.62;
   vec3 col=base*(key*dif*leaf*1.08+amb+vec3(.05)*wrap)*ao;
   // shine lives on the polished ridge tops: sharp glints and a broad sheen, plus a faint canopy
   // reflection; the grooves stay matt
@@ -306,7 +306,7 @@ export function makeNuts(canvas: HTMLCanvasElement, mapW = 1024): Nuts | null {
     gl.bindTexture(gl.TEXTURE_2D, tex)
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, b.w, b.h, 0, gl.RGBA, gl.UNSIGNED_BYTE, b.data)
   }
-  bakeInfo = { gpu, ms: performance.now() - t0, w: gpu ? mapW : 512 }
+  Object.assign(bakeInfo, { gpu, ms: performance.now() - t0, w: gpu ? mapW : 512 })
   gl.useProgram(pr)
   gl.bindBuffer(gl.ARRAY_BUFFER, buf)
   gl.enableVertexAttribArray(al)
@@ -374,7 +374,7 @@ export function makeNuts(canvas: HTMLCanvasElement, mapW = 1024): Nuts | null {
   }
 }
 
-export let bakeInfo = { gpu: false, ms: 0, w: 0 }
+export const bakeInfo = { gpu: false, ms: 0, w: 0, drawMs: 0 }
 
 /** draw the shell map into `tex` (RGBA8, mapW x mapW/2) with one pass; false if anything is missing */
 function gpuBake(gl: WebGLRenderingContext, tex: WebGLTexture, lo: WebGLTexture, W: number, sh: (t: number, s: string) => WebGLShader | null, buf: WebGLBuffer) {
@@ -414,6 +414,8 @@ function gpuBake(gl: WebGLRenderingContext, tex: WebGLTexture, lo: WebGLTexture,
   gl.viewport(0, 0, W, H)
   gl.bindFramebuffer(gl.FRAMEBUFFER, fb)
   let ok = true
+  let drawMs = 0
+  const px = new Uint8Array(4)
   for (const [i, t, unit] of [[0, tex, gl.TEXTURE0], [1, lo, gl.TEXTURE3]] as const) {
     gl.activeTexture(unit)
     gl.bindTexture(gl.TEXTURE_2D, t)
@@ -426,9 +428,14 @@ function gpuBake(gl: WebGLRenderingContext, tex: WebGLTexture, lo: WebGLTexture,
     // unbind the target from its sampler unit while drawing into it
     gl.bindTexture(gl.TEXTURE_2D, null)
     gl.uniform1f(part, i)
+    const t0 = performance.now()
     gl.drawArrays(gl.TRIANGLES, 0, 3)
+    // read one pixel back so the time covers the GPU's work, not just the submission
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px)
+    drawMs += performance.now() - t0
     gl.bindTexture(gl.TEXTURE_2D, t)
   }
+  bakeInfo.drawMs = drawMs
   gl.deleteProgram(pr)
   gl.deleteTexture(perm)
   return done(ok && gl.getError() === gl.NO_ERROR)
