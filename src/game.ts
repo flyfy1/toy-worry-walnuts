@@ -5,7 +5,7 @@
 import { bakeInfo, makeNuts, type NutState, type Nuts } from './gl'
 import { type Quat, TAU, W_MAX, chipHeal, patina, qmat, qnorm, roll, stage, stepCoast, stepDirect, stepRemote, wrap } from './model'
 import { type Baked, type Scene, bakeTable, drawTable, leafOffset } from './table'
-import { landing, live, offer, sharePeak } from './share'
+import { landing, live, offer, sharePeak, store as shareStore } from './share'
 import { act, track } from './analytics'
 import { haptic } from './engine/juice'
 import { sound } from './sound'
@@ -377,9 +377,10 @@ export function startGame(table: HTMLCanvasElement, nutCanvas: HTMLCanvasElement
       line('pan_l7', {}, 4200)
       peak()
     } else if (d >= 100 && once(ONCE.d100)) line('pan_d100', {}, 4200)
-    // keep the card's numbers current between peaks
+    // keep the card's numbers (and the ?y= link) current between peaks; the sheet redraws with the peak's picture
     const data = { d, g, c: chipList.length, r: Math.max(0, today() - (first0 || today())) }
     live.data = () => data
+    if (shareStore.peak && shareStore.toy === 'pan' && shareStore.peak.data.d !== d) shareStore.peak = { snap: shareStore.peak.snap, data }
   }
 
   const step = (dt: number, now: number) => {
