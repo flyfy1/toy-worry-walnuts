@@ -13,11 +13,21 @@ const Q = new URLSearchParams(location.search)
 const SHOT = Q.get('shot')
 const OG = SHOT === 'og'
 
+/** CSS px from the top for the hint. On a phone its default place (80 px from the bottom) is across the corner of
+ *  the newspaper; it goes on the bare stone between the dish and the paper. A wide screen keeps the default. */
+const hintTopFor = (): number | undefined => (window.innerWidth < 600 ? Math.round(window.innerHeight * 0.8) : undefined)
+
 export default function App() {
   const table = useRef<HTMLCanvasElement>(null)
   const nuts = useRef<HTMLCanvasElement>(null)
   const [days, setDays] = useState(0)
   const [touched, setTouched] = useState(false)
+  const [hintTop, setHintTop] = useState(hintTopFor)
+  useEffect(() => {
+    const on = () => setHintTop(hintTopFor())
+    window.addEventListener('resize', on)
+    return () => window.removeEventListener('resize', on)
+  }, [])
   const [card, setCard] = useState<string | null>(null)
   const [line, setLine] = useState<{ text: string; id: number; ms: number } | null>(null)
   const timer = useRef<number | undefined>(undefined)
@@ -73,7 +83,7 @@ export default function App() {
           <span className="max-w-[340px] rounded-2xl bg-[#FBF3E2]/92 px-3.5 py-1.5 text-center text-[16px] font-medium tracking-wide text-[#3A1A0C] shadow-[0_4px_14px_rgba(58,26,12,.16)]">{line.text}</span>
         </div>
       )}
-      {ui && <Hint text={t('hint_pan')} hidden={touched} toy="pan" />}
+      {ui && <Hint text={t('hint_pan')} hidden={touched} toy="pan" top={hintTop} />}
       {!(SHOT && (Q.has('bare') || OG || SHOT === 'card')) && <MoreMenu current="pan" />}
     </>
   )
