@@ -229,6 +229,9 @@ export function startGame(table: HTMLCanvasElement, nutCanvas: HTMLCanvasElement
   let finger: Finger | null = null
   let first = true
   let grabOff = 0
+  /** this press, since the last check: how far the finger's path has turned and how far the pair has (rad) */
+  let headTurn = 0
+  let pairTurn = 0
   const onDown = (e: PointerEvent) => {
     if (finger || SHOT) return
     sound.unlock()
@@ -237,6 +240,7 @@ export function startGame(table: HTMLCanvasElement, nutCanvas: HTMLCanvasElement
     const d = Math.hypot(x - scene.cx, y - scene.cy)
     const t = performance.now()
     finger = { id: e.pointerId, mode: d < 170 * scene.s ? 'direct' : 'remote', x, y, t, head: NaN, rate: 0, x0: x, y0: y, t0: t, still: t, nut: -1, cracked: false }
+    headTurn = pairTurn = 0
     if (finger.mode === 'direct') {
       // take the nearer walnut: its target angle is the finger's angle (offset by π for the second)
       const a = Math.atan2(y - scene.cy, x - scene.cx)
@@ -264,8 +268,11 @@ export function startGame(table: HTMLCanvasElement, nutCanvas: HTMLCanvasElement
     if (sp > 60) {
       const h = Math.atan2(vy, vx)
       if (!Number.isNaN(finger.head)) {
-        const r = wrap(h - finger.head) / dt
+        const dh = wrap(h - finger.head)
+        const r = dh / dt
         finger.rate += (r - finger.rate) * Math.min(1, dt / 0.09)
+        // what the path itself has turned (only while it moves: a finger held still turns nothing)
+        if (finger.mode === 'direct') headTurn += dh
       }
       finger.head = h
     } else if (sp < 20) finger.rate *= 0.8
@@ -395,6 +402,16 @@ export function startGame(table: HTMLCanvasElement, nutCanvas: HTMLCanvasElement
       } else if (finger) stepRemote(st, finger.rate, h)
       else stepCoast(st, h)
       const dphi = st.phi - before
+      // A small circle drawn near the dish but not round its middle (beside the walnuts, so the finger does not
+      // hide them) only rocked the pair: the finger's angle about the centre barely moves. When the finger's path
+      // has turned half a circle and the pair has followed less than 40% of it, the press becomes a remote one.
+      if (finger?.mode === 'direct') {
+        pairTurn += dphi
+        if (Math.abs(headTurn) > Math.PI) {
+          if (Math.abs(pairTurn) < 0.4 * Math.abs(headTurn)) finger.mode = 'remote'
+          headTurn = pairTurn = 0
+        }
+      }
       if (dphi) {
         roll(st.q, st.phi, dphi)
         st.days += Math.abs(dphi) / TAU
